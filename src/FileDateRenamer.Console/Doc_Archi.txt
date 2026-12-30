@@ -1,0 +1,114 @@
+﻿   Partages BOC et autres fichiers/dossiers/ss-dossier
+                      │
+                      ▼
+              FileSystemWatcher
+                      │
+                      ▼                                                             
+              ┌───────────────┐
+              │ Déduplication │
+              │ HashSet       │
+              └───────┬───────┘
+                      │
+                      ▼
+              ┌───────────────┐
+              │    Channel    │
+              │    Queue      │
+              └───────┬───────┘
+                      │
+                      ▼
+              Worker de traitement
+                      │
+              ┌───────┴────────┐
+              ▼                ▼
+          Renommage         Erreur/Log
+              ▲
+              │
+      ┌───────┴────────┐
+      │ Scan périodique│
+      │ de rattrapage  │
+      └────────────────┘
+
+NB : 
+C'est important de noter qu'avec FileSystemWatcher, SAP/BO peut provoquer pour le même fichier les events suivants (duplication):
+Created
+Changed
+Changed
+Changed
+Changed
+
+La solution est dans la gestion avec Queue pour éviter tte duplication de fichier.
+---------------------------------------
+---------------------------------------
+Lagique générale:
+----------------
+Process Batch :    
+─ met tous les fichiers dans une file d’attente    
+─ démarre plusieurs workers    
+─ chaque worker traite un fichier  
+─ compte les résultats    
+─> retourne une synthèse globale
+
+
+       Enumerate des fichiers src
+                 │
+                 ▼
+          ┌──────────────┐
+          │    Channel   │
+          └──────┬───────┘
+                 │
+       ┌─────────┼─────────┐
+       ▼         ▼         ▼
+   Worker 1  Worker 2  Worker 3 ...
+       │         │         │
+       ▼         ▼         ▼
+   stabilité  stabilité  stabilité
+       │         │         │
+       └─────────┼─────────┘
+                 ▼
+     File.Move(avec renomage) + log + mail
+
+
+
+
+
+Cas avec erreur:
+==============================
+
+Cas 1:
+------
+Fichier verrouillé
+       ↓
+Renommage impossible
+       ↓
+Log de l’erreur
+       ↓
+L’utilisateur ferme le fichier
+       ↓
+Nouvel événement ou recovery scan
+       ↓
+Nouvelle tentative
+       ↓
+Renommage réussi
+
+
+Cas 2:
+------
+Fichier_C.pdf
+    ↓
+Impossible d’obtenir un accès exclusif
+    ↓
+Essai 1 → fichier verrouillé → attente x seconde
+    ↓
+Essai 2 → fichier verrouillé → attente x seconde 
+    ↓
+Essai 3 → fichier verrouillé → attente x seconde
+    ↓
+ ...Essai 10 → fichier toujours verrouillé
+    ↓
+Renommage non effectué !
+    ↓
+Écriture d’un log ERROR ou WARNING
+    ↓
+Le process continue avec les autres fichiers
+
+

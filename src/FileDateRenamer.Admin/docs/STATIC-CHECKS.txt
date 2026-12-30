@@ -1,0 +1,18 @@
+[OK] Aucune référence WinForms
+[OK] System.IO présent
+[OK] Guard ApplyLogFilter
+[OK] Pas de out sur propriété
+[OK] Rename utilise pipeline Channel
+[OK] Fast path stabilité
+[OK] Déduplication
+[OK] Protection date moteur
+[OK] Colonne dossier source
+[OK] Bouton ouvrir dossier
+[OK] Bouton sauvegarde format
+[OK] Bouton refresh accueil
+[OK] Onglet aide
+[OK] DatePicker protection
+[OK] XAML bien formé XML
+[OK] Handlers XAML présents dans code-behind
+
+SDK dotnet : non disponible dans l'environnement de génération ; build réel non exécuté.

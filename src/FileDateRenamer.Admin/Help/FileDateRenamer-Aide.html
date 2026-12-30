@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>FileDateRenamer - Aide</title>
+<style>
+body{font-family:Segoe UI,Arial,sans-serif;margin:32px;line-height:1.55;color:#202124;max-width:1000px}
+h1{color:#17202A} h2{margin-top:28px;color:#1F618D}
+code{background:#f3f4f4;padding:2px 5px;border-radius:4px}
+.note{background:#fff8e1;border-left:4px solid #f5b041;padding:12px}
+.ok{background:#eafaf1;border-left:4px solid #2ecc71;padding:12px}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #ddd;padding:8px;text-align:left}
+</style></head>
+<body>
+<h1>FileDateRenamer — Guide utilisateur</h1>
+<p>Cette aide décrit les écrans, boutons et paramètres de l'application.</p>
+
+<h2>1. Accueil</h2>
+<table>
+<tr><th>Élément</th><th>Effet</th></tr>
+<tr><td>Format de date</td><td>Choisit le sens de conversion : <code>YYYY-MM-DD → YYYYMMDD</code>, inverse, ou Auto.</td></tr>
+<tr><td>Valider &amp; sauvegarder</td><td>Écrit la configuration dans <code>appsettings.json</code> sans lancer de traitement. Utile avant un test depuis PowerShell/console.</td></tr>
+<tr><td>Rafraîchir dashboard / logs</td><td>Recharge les compteurs et les dernières entrées de log.</td></tr>
+<tr><td>Scan / Simulation</td><td>Analyse sans modifier les fichiers.</td></tr>
+<tr><td>Renommage réel</td><td>Renomme réellement après confirmation.</td></tr>
+<tr><td>Surveillance</td><td>Traite les nouveaux fichiers et effectue périodiquement un scan de rattrapage.</td></tr>
+</table>
+
+<h2>2. Protection de l'existant / archive</h2>
+<p>Le champ <strong>Traiter à partir du</strong> compare la date contenue dans le nom du fichier avec le seuil configuré.</p>
+<div class="ok">Exemple : seuil = 2026-09-01. Un fichier <code>rapport_2026-08-31.pdf</code> est ignoré ; <code>rapport_2026-09-01.pdf</code> peut être traité.</div>
+<p>La règle s'applique de façon identique à Scan, Rename, Watch et au scan de rattrapage.</p>
+
+<h2>3. Logs</h2>
+<p>Chaque nouvelle entrée peut contenir le dossier du fichier concerné. Le bouton <strong>Ouvrir dossier</strong> lance l'Explorateur Windows directement sur ce dossier.</p>
+<div class="note">Les anciens logs créés par une version antérieure ne contiennent pas forcément l'information de dossier source.</div>
+
+<h2>4. Workers / performances</h2>
+<p>Le renommage manuel et le Watch partagent désormais le même pipeline <strong>Channel + workers + déduplication</strong>.</p>
+<p>Valeur de départ recommandée : <strong>4 workers</strong>. Sur un partage réseau, comparer 2 / 4 / 8.</p>
+
+<h2>5. Fichier stable</h2>
+<p>Le moteur tente d'abord un accès immédiat. Si le fichier est encore verrouillé par SAP, il attend selon <strong>FileReadyDelayMs</strong> et <strong>FileReadyAttempts</strong>.</p>
+
+<h2>6. Mode console</h2>
+<p>Après sauvegarde de la configuration depuis le GUI :</p>
+<pre>FileDateRenamer.Console.exe scan
+FileDateRenamer.Console.exe rename
+FileDateRenamer.Console.exe watch</pre>
+<p>Les commandes utilisent le même <code>appsettings.json</code> lorsqu'elles sont lancées depuis le dossier de déploiement.</p>
+<h2>Notifications e-mail</h2><p>La rubrique Configuration permet d'activer ou non les notifications SMTP, de choisir les opérations concernées et de renseigner serveur, port, TLS, authentification, expéditeur et destinataires. Le mot de passe saisi dans le GUI est protégé par DPAPI Windows et n'est pas stocké en clair. Un échec SMTP est journalisé mais ne bloque jamais le traitement des fichiers.</p><p>Après Scan/Rename, un mail synthétique peut inclure les résultats et les chemins concernés. Pour Watch, les notifications sont prévues au démarrage et à l'arrêt, ainsi qu'en cas d'erreur selon les options activées.</p><h2>Choix du fichier log</h2><p>Dans l'onglet Logs, la première liste permet de choisir Tous les logs ou un fichier log précis. La sélection s'applique uniquement à la grille de consultation ; le dashboard reste global.</p></body></html>

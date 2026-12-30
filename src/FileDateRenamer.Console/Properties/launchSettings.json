@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "FileDateRenamer.Console": {
+      "commandName": "Project",
+      "commandLineArgs": "rename"
+    }
+  }
+}
